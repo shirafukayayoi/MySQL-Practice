@@ -1,0 +1,83 @@
+[
+  {
+    "question_id": "Q01",
+    "category": "SELECT",
+    "title": "社員名と給与を取得する",
+    "prompt": "employees テーブルから、すべての社員の employee_name と salary を取得してください。",
+    "expected_result": "全社員の名前と給与が2列で表示されること",
+    "hint": "SELECT で必要な列名を明示してください。",
+    "answer_sql": "SELECT employee_name, salary FROM employees"
+  },
+  {
+    "question_id": "Q02",
+    "category": "WHERE",
+    "title": "高給与のエンジニアを探す",
+    "prompt": "employees テーブルから、department_id が 2 で salary が 650000 以上の社員名と給与を取得してください。",
+    "expected_result": "Sato と Suzuki の2名だけが表示されること",
+    "hint": "WHERE で複数条件を AND でつなぎます。",
+    "answer_sql": "SELECT employee_name, salary FROM employees WHERE department_id = 2 AND salary >= 650000"
+  },
+  {
+    "question_id": "Q03",
+    "category": "ORDER BY",
+    "title": "商品を高い順に並べる",
+    "prompt": "products テーブルから、product_name と price を価格の高い順に取得してください。",
+    "expected_result": "Laptop が先頭で、価格の降順に並ぶこと",
+    "hint": "ORDER BY と DESC を使います。",
+    "answer_sql": "SELECT product_name, price FROM products ORDER BY price DESC"
+  },
+  {
+    "question_id": "Q04",
+    "category": "GROUP BY",
+    "title": "部署ごとの人数を数える",
+    "prompt": "employees テーブルから、department_id ごとの社員数を数えてください。列は department_id と employee_count にしてください。",
+    "expected_result": "部署IDごとの人数が集計されること",
+    "hint": "COUNT(*) と GROUP BY を使い、列名に AS employee_count を付けます。",
+    "answer_sql": "SELECT department_id, COUNT(*) AS employee_count FROM employees GROUP BY department_id"
+  },
+  {
+    "question_id": "Q05",
+    "category": "JOIN",
+    "title": "社員と部署名を結合する",
+    "prompt": "employees と departments を結合し、employee_name と department_name を取得してください。",
+    "expected_result": "各社員に対応する部署名が表示されること",
+    "hint": "employees.department_id と departments.department_id を結合条件にします。",
+    "answer_sql": "SELECT e.employee_name, d.department_name FROM employees AS e INNER JOIN departments AS d ON e.department_id = d.department_id"
+  },
+  {
+    "question_id": "Q06",
+    "category": "複数JOIN",
+    "title": "注文金額を計算する",
+    "prompt": "orders, customers, order_items, products を使って、各注文の order_id、customer_name、total_amount を取得してください。total_amount は quantity * price の合計です。",
+    "expected_result": "注文ごとの顧客名と合計金額が表示されること",
+    "hint": "4テーブルを結合し、SUM(quantity * price) と GROUP BY を使います。",
+    "answer_sql": "SELECT o.order_id, c.customer_name, SUM(oi.quantity * p.price) AS total_amount FROM orders AS o INNER JOIN customers AS c ON o.customer_id = c.customer_id INNER JOIN order_items AS oi ON o.order_id = oi.order_id INNER JOIN products AS p ON oi.product_id = p.product_id GROUP BY o.order_id, c.customer_name"
+  },
+  {
+    "question_id": "Q07",
+    "category": "副問い合わせ",
+    "title": "平均給与より高い社員を探す",
+    "prompt": "employees テーブルから、全社員の平均 salary より高い社員の employee_name と salary を取得してください。",
+    "expected_result": "平均給与を上回る社員のみ表示されること",
+    "hint": "WHERE の中で AVG(salary) を使う副問い合わせを書きます。",
+    "answer_sql": "SELECT employee_name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees)"
+  },
+  {
+    "question_id": "Q08",
+    "category": "CASE",
+    "title": "注文状態を日本語に変換する",
+    "prompt": "orders テーブルから order_id と status_label を取得してください。status が shipped なら 発送済み、pending なら 保留中、それ以外は その他 にしてください。",
+    "expected_result": "注文状態が日本語ラベルに変換されること",
+    "hint": "CASE WHEN ... THEN ... ELSE ... END を使います。",
+    "answer_sql": "SELECT order_id, CASE WHEN status = 'shipped' THEN '発送済み' WHEN status = 'pending' THEN '保留中' ELSE 'その他' END AS status_label FROM orders"
+  },
+  {
+    "question_id": "Q09",
+    "category": "集計",
+    "title": "複数回注文した顧客を見つける",
+    "prompt": "orders テーブルから、2回以上注文している customer_id と order_count を取得してください。",
+    "expected_result": "customer_id が 1, 2, 3 の3件だけ表示されること",
+    "hint": "GROUP BY と HAVING COUNT(*) >= 2 を使います。",
+    "answer_sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders GROUP BY customer_id HAVING COUNT(*) >= 2"
+  }
+]
